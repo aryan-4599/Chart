@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Capital Radar Chart</title>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5f5f5;
+    }
+
+    .wrapper {
+      background: #fff;
+      padding: 20px 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      max-width: 1100px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr);
+      gap: 24px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+      font-size: 1.4rem;
+      letter-spacing: 0.06em;
+    }
+
+    /* IMPORTANT: fixed-size container for the chart */
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      height: 450px;      /* you can change this height */
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-row label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .value-display {
+      font-size: 0.82rem;
+      opacity: 0.7;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    .scale-input {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scale-input input[type="number"] {
+      width: 80px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    @media (max-width: 800px) {
+      .wrapper {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-wrapper {
+        height: 360px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div>
+      <h1>Personal Capital Radar</h1>
+      <div class="chart-wrapper">
+        <canvas id="capitalChart"></canvas>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="control-row">
+        <label for="maxScale">Scale (max value)</label>
+        <div class="scale-input">
+          <input type="number" id="maxScale" value="10" min="1" step="1" />
+          <span class="value-display">Change this if you want a different scale (e.g. 5, 10, 20)</span>
+        </div>
+      </div>
+
+      <!-- Sliders for each capital -->
+      <div class="control-row">
+        <label for="skill">Skill Capital</label>
+        <input type="range" id="skill" min="0" max="10" value="6" />
+        <span class="value-display">Value: <span id="skillVal">6</span></span>
+      </div>
+
+      <div class="control-row">
+        <label for="intellectual">Intellectual Capital</label>
+        <input type="range" id="intellectual" min="0" max="10" value="7" />
+        <span class="value-display">Value: <span id="intellectualVal">7</span></span>
+      </div>
+
+      <div class="control-row">
+        <label for="emotional">Emotional Capital</label>
+        <input type="range" id="emotional" min="0" max="10" value="4" />
+        <span class="value-display">Value: <span id="emotionalVal">4</span></span>
+      </div>
+
+      <div class="control-row">
+        <label for="physical">Physical Capital</label>
+        <input type="range" id="physical" min="0" max="10" value="3" />
+        <span class="value-display">Value: <span id="physicalVal">3</span></span>
+      </div>
+
+      <div class="control-row">
+        <label for="social">Social Capital</label>
+        <input type="range" id="social" min="0" max="10" value="5" />
+        <span class="value-display">Value: <span id="socialVal">5</span></span>
+      </div>
+
+      <div class="control-row">
+        <label for="financial">Financial Capital</label>
+        <input type="range" id="financial" min="0" max="10" value="8" />
+        <span class="value-display">Value: <span id="financialVal">8</span></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const labels = [
+      "Skill Capital",
+      "Intellectual Capital",
+      "Emotional Capital",
+      "Physical Capital",
+      "Social Capital",
+      "Financial Capital",
+    ];
+
+    const ctx = document.getElementById("capitalChart").getContext("2d");
+
+    const dataValues = [6, 7, 4, 3, 5, 8];
+    let maxScaleValue = 10;
+
+    const capitalChart = new Chart(ctx, {
+      type: "radar",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "Your Capital Levels",
+            data: dataValues,
+            fill: true,
+            backgroundColor: "rgba(0, 92, 255, 0.15)",
+            borderColor: "rgba(0, 92, 255, 1)",
+            pointBackgroundColor: "rgba(0, 92, 255, 1)",
+            pointBorderColor: "#fff",
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            borderWidth: 2,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,   // <- important, keep ratio inside fixed container
+        scales: {
+          r: {
+            beginAtZero: true,
+            min: 0,
+            max: maxScaleValue,
+            ticks: {
+              stepSize: 1,
+            },
+            grid: {
+              circular: false,
+            },
+            angleLines: {
+              lineWidth: 1,
+            },
+            pointLabels: {
+              font: {
+                size: 14,
+                weight: "bold",
+              },
+            },
+          },
+        },
+        plugins: {
+          legend: {
+            display: false,
+          },
+        },
+      },
+    });
+
+    function attachSlider(id, index) {
+      const slider = document.getElementById(id);
+      const valueSpan = document.getElementById(id + "Val");
+      slider.addEventListener("input", () => {
+        const value = Number(slider.value);
+        valueSpan.textContent = value;
+        capitalChart.data.datasets[0].data[index] = value;
+        capitalChart.update();
+      });
+    }
+
+    attachSlider("skill", 0);
+    attachSlider("intellectual", 1);
+    attachSlider("emotional", 2);
+    attachSlider("physical", 3);
+    attachSlider("social", 4);
+    attachSlider("financial", 5);
+
+    const maxScaleInput = document.getElementById("maxScale");
+    maxScaleInput.addEventListener("change", () => {
+      const val = Number(maxScaleInput.value);
+      if (!isNaN(val) && val > 0) {
+        maxScaleValue = val;
+        capitalChart.options.scales.r.max = maxScaleValue;
+
+        const sliders = document.querySelectorAll('input[type="range"]');
+        sliders.forEach((s) => {
+          s.max = maxScaleValue;
+          if (Number(s.value) > maxScaleValue) {
+            s.value = maxScaleValue;
+            document.getElementById(s.id + "Val").textContent = maxScaleValue;
+          }
+        });
+
+        capitalChart.update();
+      }
+    });
+  </script>
+</body>
+</html>
